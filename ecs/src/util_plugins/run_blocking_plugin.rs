@@ -71,7 +71,7 @@ impl From<f32> for SchedulerTargetFramerate{
 }
 impl Scheduler {
     fn should_exit(&self)->bool{
-        self.get_resource::<RunBlockingExit>().map(|o|o.exit).unwrap_or(true)
+        self.get_resource::<RunBlockingExit>().map(|o: std::cell::Ref<'_, RunBlockingExit>|o.exit).unwrap_or(false)
     }
     pub fn run_blocking(mut self, target_framerate: impl Into<SchedulerTargetFramerate>) {
         match target_framerate.into() {
