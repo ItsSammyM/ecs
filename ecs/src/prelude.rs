@@ -34,3 +34,6 @@ pub use crate::util_plugins::first_frame_plugin::FirstFramePlugin;
 pub use crate::util_plugins::time_plugin::TimePlugin;
 pub use crate::util_plugins::time_plugin::Timer;
 pub use crate::util_plugins::time_plugin::DeltaTime;
+pub use crate::util_plugins::run_blocking_plugin::RunBlockingExit;
+pub use crate::util_plugins::run_blocking_plugin::RunBlockingPlugin;
+pub use crate::util_plugins::run_blocking_plugin::SchedulerTargetFramerate;

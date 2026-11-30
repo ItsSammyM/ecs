@@ -1,4 +1,4 @@
-use std::{any::{Any, TypeId}, cell::RefCell, collections::HashMap};
+use std::{any::{Any, TypeId}, cell::{Ref, RefCell, RefMut}, collections::HashMap};
 use crate::prelude::*;
 
 pub struct Components(pub(crate) HashMap<(EntityId, TypeId), RefCell<Box<dyn Any>>>);
@@ -12,11 +12,16 @@ impl Components{
     pub(crate) fn get(&self, key: &(EntityId, TypeId)) -> Option<&RefCell<Box<dyn Any>>>{
         self.0.get(key)
     }
-    // pub(crate) fn get_component<C: Component + 'static>(&self, entity: EntityId) -> Option<RefMut<'_, C>>{
-    //     self
-    //         .get(&(entity, TypeId::of::<C>()))
-    //         .map(|r| RefMut::map(r.borrow_mut(), |r: &mut Box<dyn Any + 'static>|r.downcast_mut::<C>().unwrap()))
-    // }
+    pub(crate) fn get_component<C: Component + 'static>(&self, entity: EntityId) -> Option<Ref<'_, C>>{
+        self
+            .get(&(entity, TypeId::of::<C>()))
+            .map(|r| Ref::map(r.borrow(), |r: &Box<dyn Any + 'static>|r.downcast_ref::<C>().unwrap()))
+    }
+    pub(crate) fn get_component_mut<C: Component + 'static>(&self, entity: EntityId) -> Option<RefMut<'_, C>>{
+        self
+            .get(&(entity, TypeId::of::<C>()))
+            .map(|r| RefMut::map(r.borrow_mut(), |r: &mut Box<dyn Any + 'static>|r.downcast_mut::<C>().unwrap()))
+    }
     pub(crate) fn drain(&mut self) -> impl Iterator<Item = ((EntityId, TypeId), RefCell<Box<dyn Any>>)> {
         self.0.drain()
     }

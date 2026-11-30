@@ -1,4 +1,4 @@
-use std::{any::{Any, TypeId}, cell::RefCell, collections::HashSet, time::{Duration, Instant}};
+use std::{any::{Any, TypeId}, cell::{Ref, RefCell, RefMut}, collections::HashSet};
 use ecs_macros::ComponentInCrate;
 
 use crate::ecs::{
@@ -14,66 +14,22 @@ pub struct Scheduler {
     pub(crate) components: Components,
 }
 
-pub enum SchedulerTargetFramerate{
-    Target(f32),
-    Max
-}
-impl From<f32> for SchedulerTargetFramerate{
-    fn from(value: f32) -> Self {
-        if value <= 0.0 {
-            SchedulerTargetFramerate::Max
-        }else{
-            SchedulerTargetFramerate::Target(value)
-        }
-    }
-}
+
 
 impl Scheduler {
     pub fn add_resource<C: Component + 'static>(&mut self, component: C) {
         self.components.add_resource(component);
     }
+    pub fn get_resource<C: Component + 'static>(&'_ self) -> Option<Ref<'_, C>> {
+        self.components.get_component(EntityId::new(0))
+    }
+    pub fn get_resource_mut<C: Component + 'static>(&'_ mut self) -> Option<RefMut<'_, C>> {
+        self.components.get_component_mut(EntityId::new(0))
+    }
     
     pub fn run_one_frame(&mut self) {
         self.systems.run(&mut self.components);
         Commands::after_run(&mut self.components);
-    }
-    /// Calls run repeatedly
-    /// 
-    /// 
-    /// # Examples
-    /// ```
-    /// //10 fps
-    /// app.run_blocking(10.0);
-    /// app.run_blocking(SchedulerTargetFramerate::Target(10.0));
-    /// 
-    /// // max fps
-    /// app.run_blocking(0.0);
-    /// app.run_blocking(-10.0);
-    /// app.run_blocking(SchedulerTargetFramerate::Max);
-    /// 
-    /// //this will cause a panic
-    /// //app.run_blocking(SchedulerTargetFramerate::Target(-10.0));
-    /// ```
-    /// # Panics 
-    /// target_framerate <= 0
-    pub fn run_blocking(mut self, target_framerate: impl Into<SchedulerTargetFramerate>) {
-        match target_framerate.into() {
-            SchedulerTargetFramerate::Target(fps) => {
-                let mut next_frame = Instant::now();
-                let desired_dt = Duration::from_secs_f32(1.0/fps);
-                loop {
-                    if Instant::now() < next_frame {continue}
-                    next_frame = Instant::now() + desired_dt;
-                    self.run_one_frame();
-                }
-            },
-            SchedulerTargetFramerate::Max => {
-                loop {
-                    self.run_one_frame();
-                }
-            },
-        };
-
     }
 }
 
