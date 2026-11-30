@@ -8,6 +8,13 @@ use crate::ecs::{
     system::systems::Systems
 };
 
+#[derive(Debug, PartialEq, Eq, PartialOrd, Ord, Default, Clone, Copy)]
+pub enum FramePhase{
+    First,
+    #[default]
+    Update,
+    Last,
+}
 
 pub struct Scheduler {
     pub(crate) systems: Systems,
@@ -28,7 +35,9 @@ impl Scheduler {
     }
     
     pub fn run_one_frame(&mut self) {
-        self.systems.run(&mut self.components);
+        for phase in [FramePhase::First, FramePhase::Update, FramePhase::Last] {
+            self.systems.run(phase, &mut self.components);
+        }
         Commands::after_run(&mut self.components);
     }
 }

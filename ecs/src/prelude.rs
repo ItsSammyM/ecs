@@ -14,6 +14,7 @@ pub use crate::ecs::system_param::query::query_filter::Without;
 pub use crate::ecs::plugin::plugin_trait::Plugin;
 pub use crate::ecs::bundle::Bundle;
 pub use crate::ecs::scheduler::EntitySpawnBuilder;
+pub use crate::ecs::scheduler::FramePhase;
 
 pub use crate::ecs::system::system_container::SystemContainer;
 pub use crate::ecs::system::condition_system_container::ConditionSystemContainer;
@@ -30,7 +31,7 @@ pub use ecs_macros::Component;
 
 // util
 
-pub use crate::util_plugins::first_frame_plugin::FirstFramePlugin;
+pub use crate::util_plugins::frame_count_plugin::FrameCountPlugin;
 pub use crate::util_plugins::time_plugin::TimePlugin;
 pub use crate::util_plugins::time_plugin::Timer;
 pub use crate::util_plugins::time_plugin::DeltaTime;

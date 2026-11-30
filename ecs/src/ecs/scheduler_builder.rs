@@ -21,6 +21,17 @@ impl SchedulerBuilder {
         self.inner.systems.add_system(system);
         self
     }
+    pub(crate) fn add_system_on_phase<
+        Input,
+        S: SystemContainerTrait + 'static
+    >(
+        mut self,
+        phase: FramePhase,
+        system: impl IntoSystem<Input, System = S>
+    ) -> Self {
+        self.inner.systems.add_system_on_phase(phase, system);
+        self
+    }
     pub fn add_conditional_system<
         SInput, CInput, 
         C: ConditionSystemContainerTrait + 'static,
@@ -31,6 +42,19 @@ impl SchedulerBuilder {
         system: impl IntoSystem<SInput, System = S>
     ) -> Self {
         self.inner.systems.add_conditional_system(condition, system);
+        self
+    }
+    pub(crate) fn add_conditional_system_on_phase<
+        SInput, CInput, 
+        C: ConditionSystemContainerTrait + 'static,
+        S: SystemContainerTrait + 'static
+    >(
+        mut self,
+        phase: FramePhase,
+        condition: impl IntoConditionSystem<CInput, System = C>,
+        system: impl IntoSystem<SInput, System = S>
+    ) -> Self {
+        self.inner.systems.add_conditional_system_on_phase(phase, condition, system);
         self
     }
     pub fn add_resource<C: Component + 'static>(mut self, component: C) -> Self {
