@@ -1,7 +1,6 @@
 use crate::{ecs::system::system_container::SystemContainerTrait, prelude::*};
 use ecs_macros::ComponentInCrate;
 
-/// Ensure you add this plugin after you add plugins that depend on it. Its system needs to be after systems that depend on it
 pub struct FrameCountPlugin;
 impl Plugin for FrameCountPlugin {
     fn add_plugin(self, builder: SchedulerBuilder)->SchedulerBuilder {
