@@ -15,6 +15,7 @@ pub use crate::ecs::plugin::plugin_trait::Plugin;
 pub use crate::ecs::bundle::Bundle;
 pub use crate::ecs::scheduler::EntitySpawnBuilder;
 pub use crate::ecs::scheduler::FramePhase;
+pub use crate::ecs::scheduler::FramePhase::*;
 
 pub use crate::ecs::system::system_container::SystemContainer;
 pub use crate::ecs::system::condition_system_container::ConditionSystemContainer;

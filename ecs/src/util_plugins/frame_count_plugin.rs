@@ -7,7 +7,7 @@ impl Plugin for FrameCountPlugin {
     fn add_plugin(self, builder: SchedulerBuilder)->SchedulerBuilder {
         builder
             .add_resource(FrameCount(0))
-            .add_system_on_phase(FramePhase::Last, |mut r: ResMut<FrameCount>|r.0 = r.0.saturating_add(1))
+            .add_system_on_phase(Last, |mut r: ResMut<FrameCount>|r.0 = r.0.saturating_add(1))
     }
 }
 impl FrameCountPlugin{
