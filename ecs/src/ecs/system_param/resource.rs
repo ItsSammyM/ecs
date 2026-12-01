@@ -8,8 +8,10 @@ pub struct Res<'a, T: 'static> {
 }
 impl<'res, T: 'static> SystemParameter for Res<'res, T> {
     type Item<'new> = Res<'new, T>;
-
-    fn retrieve<'r>(components: &'r Components) -> <Res<'res, T> as SystemParameter>::Item<'r> {
+    type State = ();
+    fn init_state() -> Self::State {()}
+    
+    fn retrieve<'r>(_state: &'r mut (), components: &'r Components) -> <Res<'res, T> as SystemParameter>::Item<'r> {
         Res {
             value: components.get(&(EntityId::new(0), TypeId::of::<T>())).expect("Resource is missing").borrow(),
             _marker: PhantomData,
@@ -32,8 +34,10 @@ pub struct ResMut<'a, T: 'static> {
 }
 impl<'res, T: 'static> SystemParameter for ResMut<'res, T> {
     type Item<'new> = ResMut<'new, T>;
+    type State = ();
+    fn init_state() -> Self::State {()}
 
-    fn retrieve<'r>(components: &'r Components) -> <ResMut<'res, T> as SystemParameter>::Item<'r> {
+    fn retrieve<'r>(_state: &'r mut (), components: &'r Components) -> <ResMut<'res, T> as SystemParameter>::Item<'r> {
         ResMut {
             value: components.get(&(EntityId::new(0), TypeId::of::<T>())).expect("Resource is missing").borrow_mut(),
             _marker: PhantomData,

@@ -1,4 +1,4 @@
-pub(crate) mod time_plugin;
-pub(crate) mod frame_count_plugin;
-pub(crate) mod run_blocking_plugin;
-pub(crate) mod messages_plugin;
+pub mod time_plugin;
+pub mod frame_count_plugin;
+pub mod run_blocking_plugin;
+pub mod messages_plugin;

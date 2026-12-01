@@ -1,3 +1,33 @@
+//! Calls run repeatedly, attempting to get as close to target framerate as possible. Allows exiting from within the ECS using the RunBlockingExit resource
+//! 
+//! 
+//! # Examples
+//! 
+//! Run blocking
+//! ```rust,ignore
+//! //10 fps
+//! app.run_blocking(10.0);
+//! app.run_blocking(SchedulerTargetFramerate::Target(10.0));
+//! 
+//! // max fps
+//! app.run_blocking(0.0);
+//! app.run_blocking(-10.0);
+//! app.run_blocking(SchedulerTargetFramerate::Max);
+//! 
+//! //this will cause a panic
+//! //app.run_blocking(SchedulerTargetFramerate::Target(-10.0));
+//! ```
+//! 
+//! Exit from inside the ecs
+//! 
+//! ```rust,ignore
+//! fn exit_when_click(clicked: Res<Clicked>, mut exit: ResMut<RunBlockingExit>){
+//!    exit.exit(); 
+//! }
+//! ```
+//! # Panics 
+//! SchedulerTargetFramerate::Target(target_framerate) where target_framerate <= 0
+
 use std::time::{Duration, Instant};
 use ecs_macros::ComponentInCrate;
 use crate::prelude::*;
@@ -19,34 +49,7 @@ impl RunBlockingExit{
 
 
 
-/// Calls run repeatedly, attempting to get as close to target framerate as possible. Allows exiting from within the ECS using the RunBlockingExit resource
-/// 
-/// 
-/// # Examples
-/// 
-/// Run blocking
-/// ```
-/// //10 fps
-/// app.run_blocking(10.0);
-/// app.run_blocking(SchedulerTargetFramerate::Target(10.0));
-/// 
-/// // max fps
-/// app.run_blocking(0.0);
-/// app.run_blocking(-10.0);
-/// app.run_blocking(SchedulerTargetFramerate::Max);
-/// 
-/// //this will cause a panic
-/// //app.run_blocking(SchedulerTargetFramerate::Target(-10.0));
-/// ```
-/// 
-/// Exit from inside the ecs
-/// ```
-/// fn exit_when_click(clicked: Res<Clicked>, mut exit: ResMut<RunBlockingExit>){
-///    exit.exit(); 
-/// }
-/// ```
-/// # Panics 
-/// SchedulerTargetFramerate::Target(target_framerate) where target_framerate <= 0
+
 pub struct RunBlockingPlugin;
 impl Plugin for RunBlockingPlugin{
     fn add_plugin(self, builder: SchedulerBuilder)->SchedulerBuilder {

@@ -4,9 +4,11 @@ use crate::ecs::{component::components::Components, system_param::system_param::
 pub trait SystemContainerTrait {
     fn run(&mut self, components: &mut Components);
 }
-pub struct SystemContainer<Input, F> {
+pub struct SystemContainer<Input, F, State> {
     f: F,
     marker: PhantomData<fn() -> Input>,
+
+    state: State
 }
 
 pub trait IntoSystem<Input> {
@@ -25,19 +27,21 @@ macro_rules! system_impl {
                 FnMut($($params),*) + 
                 FnMut($(<$params as SystemParameter>::Item<'b>),*)
         {
-            type System = SystemContainer<($($params,)*), Self>;
+            type System = SystemContainer<($($params,)*), Self, ($($params::State,)*)>;
 
             fn into_system(self) -> Self::System {
                 SystemContainer {
                     f: self,
                     marker: Default::default(),
+                    
+                    state: ($($params::init_state(),)*)
                 }
             }
         }
 
         #[allow(unused_variables)]
         #[allow(non_snake_case)]
-        impl<F, $($params: SystemParameter),*> SystemContainerTrait for SystemContainer<($($params,)*), F> 
+        impl<F, $($params: SystemParameter),*> SystemContainerTrait for SystemContainer<($($params,)*), F, ($($params::State,)*)> 
         where
             // for any two arbitrary lifetimes, a mutable reference to F with lifetime 'a
             // implements FnMut taking parameters of lifetime 'b
@@ -57,8 +61,9 @@ macro_rules! system_impl {
                     f($($params),*)
                 }
 
+                let ($($params,)*) = &mut self.state;
                 $(
-                    let $params = <$params>::retrieve(resources);
+                    let $params = <$params>::retrieve($params, resources);
                 )*
 
                 call_inner(&mut self.f, $($params),*)

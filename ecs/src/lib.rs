@@ -1,3 +1,3 @@
-pub(crate) mod ecs;
+pub mod ecs;
 pub mod prelude;
-pub(crate) mod util_plugins;
+pub mod util_plugins;

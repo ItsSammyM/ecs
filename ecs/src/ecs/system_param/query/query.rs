@@ -21,7 +21,9 @@ impl<
     F: QueryFilter
 > SystemParameter for Query<'res, T, F> {
     type Item<'new> = Query<'new, T, F>;
-    fn retrieve<'r>(components: &'r Components) -> Self::Item<'r> {
+    type State = ();
+    fn init_state() -> Self::State {()}
+    fn retrieve<'r>(_state: &'r mut (), components: &'r Components) -> Self::Item<'r> {
         Query {
             value: components
                 .iter()
