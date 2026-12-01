@@ -11,6 +11,17 @@ pub trait QueryParamter {
     fn exists(entity: EntityId, components: &Components) -> bool;
     fn retrieve<'a>(entity: EntityId, components: &'a Components) -> Option<Self::Item<'a>>;
 }
+
+impl<T: Component + 'static> QueryParamter for &T {
+    type Item<'a> = Ref<'a, T>;
+    fn exists(entity: EntityId, components: &Components) -> bool {
+        T::get_boxed_any(entity, components).is_some()
+    }
+    fn retrieve<'a>(entity: EntityId, components: &'a Components) -> Option<Self::Item<'a>> {
+        T::get_boxed_any(entity, components)
+            .map(|r| Ref::map(r.borrow(), |r|r.downcast_ref().unwrap()))
+    }
+}
 impl<T: Component + 'static> QueryParamter for &mut T {
     type Item<'a> = RefMut<'a, T>;
     fn exists(entity: EntityId, components: &Components) -> bool {
@@ -21,14 +32,29 @@ impl<T: Component + 'static> QueryParamter for &mut T {
             .map(|r| RefMut::map(r.borrow_mut(), |r|r.downcast_mut().unwrap()))
     }
 }
-impl<T: Component + 'static> QueryParamter for &T {
-    type Item<'a> = Ref<'a, T>;
+
+impl<T: Component + 'static> QueryParamter for Option<&T> {
+    type Item<'a> = Option<Ref<'a, T>>;
     fn exists(entity: EntityId, components: &Components) -> bool {
         T::get_boxed_any(entity, components).is_some()
     }
     fn retrieve<'a>(entity: EntityId, components: &'a Components) -> Option<Self::Item<'a>> {
-        T::get_boxed_any(entity, components)
-            .map(|r| Ref::map(r.borrow(), |r|r.downcast_ref().unwrap()))
+        Some(
+            T::get_boxed_any(entity, components)
+                .map(|r| Ref::map(r.borrow(), |r|r.downcast_ref().unwrap()))
+        )
+    }
+}
+impl<T: Component + 'static> QueryParamter for Option<&mut T> {
+    type Item<'a> = Option<RefMut<'a, T>>;
+    fn exists(entity: EntityId, components: &Components) -> bool {
+        T::get_boxed_any(entity, components).is_some()
+    }
+    fn retrieve<'a>(entity: EntityId, components: &'a Components) -> Option<Self::Item<'a>> {
+        Some(
+            T::get_boxed_any(entity, components)
+                .map(|r| RefMut::map(r.borrow_mut(), |r|r.downcast_mut().unwrap()))
+        )
     }
 }
 
