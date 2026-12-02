@@ -1,3 +1,4 @@
+use core::panic;
 use std::{any::{Any, TypeId}, cell::{Ref, RefMut}, marker::PhantomData, ops::{Deref, DerefMut}};
 
 use crate::ecs::{entity::EntityId, component::components::Components, system_param::system_param::SystemParameter};
@@ -12,8 +13,11 @@ impl<'res, T: 'static> SystemParameter for Res<'res, T> {
     fn init_state() -> Self::State {()}
     
     fn retrieve<'r>(_state: &'r mut (), components: &'r Components) -> <Res<'res, T> as SystemParameter>::Item<'r> {
+        let type_id = TypeId::of::<T>();
         Res {
-            value: components.get(&(EntityId::new(0), TypeId::of::<T>())).expect("Resource is missing").borrow(),
+            value: components.get(&(EntityId::new(0), type_id))
+                .unwrap_or_else(|| panic!("Resource is missing, Resource TypeId is: {:?}", type_id))
+                .borrow(),
             _marker: PhantomData,
         }
     }

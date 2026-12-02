@@ -12,7 +12,7 @@ pub trait QueryParamter {
     fn retrieve<'a>(entity: EntityId, components: &'a Components) -> Option<Self::Item<'a>>;
 }
 
-impl<T: Component + 'static> QueryParamter for &T {
+impl<T: Component> QueryParamter for &T {
     type Item<'a> = Ref<'a, T>;
     fn exists(entity: EntityId, components: &Components) -> bool {
         T::get_boxed_any(entity, components).is_some()
@@ -22,7 +22,7 @@ impl<T: Component + 'static> QueryParamter for &T {
             .map(|r| Ref::map(r.borrow(), |r|r.downcast_ref().unwrap()))
     }
 }
-impl<T: Component + 'static> QueryParamter for &mut T {
+impl<T: Component> QueryParamter for &mut T {
     type Item<'a> = RefMut<'a, T>;
     fn exists(entity: EntityId, components: &Components) -> bool {
         T::get_boxed_any(entity, components).is_some()
@@ -33,27 +33,14 @@ impl<T: Component + 'static> QueryParamter for &mut T {
     }
 }
 
-impl<T: Component + 'static> QueryParamter for Option<&T> {
-    type Item<'a> = Option<Ref<'a, T>>;
-    fn exists(entity: EntityId, components: &Components) -> bool {
-        T::get_boxed_any(entity, components).is_some()
+impl<T: QueryParamter> QueryParamter for Option<T> {
+    type Item<'a> = Option<T::Item<'a>>;
+    fn exists(_entity: EntityId, _components: &Components) -> bool {
+        true
     }
     fn retrieve<'a>(entity: EntityId, components: &'a Components) -> Option<Self::Item<'a>> {
         Some(
-            T::get_boxed_any(entity, components)
-                .map(|r| Ref::map(r.borrow(), |r|r.downcast_ref().unwrap()))
-        )
-    }
-}
-impl<T: Component + 'static> QueryParamter for Option<&mut T> {
-    type Item<'a> = Option<RefMut<'a, T>>;
-    fn exists(entity: EntityId, components: &Components) -> bool {
-        T::get_boxed_any(entity, components).is_some()
-    }
-    fn retrieve<'a>(entity: EntityId, components: &'a Components) -> Option<Self::Item<'a>> {
-        Some(
-            T::get_boxed_any(entity, components)
-                .map(|r| RefMut::map(r.borrow_mut(), |r|r.downcast_mut().unwrap()))
+            T::retrieve(entity, components)
         )
     }
 }
@@ -74,7 +61,8 @@ macro_rules! query_parameter_impl {
             fn retrieve<'a>(entity: EntityId, components: &'a Components) -> Option<Self::Item<'a>> {
                 if
                     // Ensure all components exist
-                    // If only some components are missing then it will still collect the ones that do exist, this can cause double borrow issues.
+                    // Why? - Because, if only some exist, they will get mut borrowed when they should not
+                    // potentially causing double borrow issues (where a different query wants those components) 
                     $(
                         With::<$param>::filter(entity, components)
                     )&&*
