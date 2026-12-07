@@ -101,6 +101,9 @@ pub struct MessageReader{
 }
 impl MessageReader{
     pub fn iter<'a, M>(&mut self, messages: &'a Messages<M>)->impl Iterator<Item = MessageAndFrame<&'a M>> {
+        if self.first_unread < messages.lowest_index {
+            self.first_unread = messages.lowest_index;
+        }
         let first_unread = self.first_unread;
         MessageReaderIterator{
             first_unread: &mut self.first_unread,
@@ -120,6 +123,9 @@ impl MessageReader{
         }
     }
     pub fn iter_mut<'a, M>(&mut self, messages: &'a mut Messages<M>)->impl Iterator<Item = MessageAndFrame<&'a mut M>> {
+        if self.first_unread < messages.lowest_index {
+            self.first_unread = messages.lowest_index;
+        }
         let first_unread = self.first_unread;
         MessageReaderIterator{
             first_unread: &mut self.first_unread,
