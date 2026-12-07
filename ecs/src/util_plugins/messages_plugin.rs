@@ -71,13 +71,12 @@ impl<M> Messages<M>{
         self.lowest_index += self.this_frame.len();
         self.this_frame.clear();
     }
-    fn total_messages(&self)->usize{
+    pub fn total_message_history_len(&self)->usize{
         self.lowest_index + self.this_frame.len() + self.last_frame.len()
     }
     pub fn write(&mut self, message: M){
         self.this_frame.push_back(message);
     }
-    
 }
 
 pub struct MessageAndFrame<M>{
@@ -103,42 +102,64 @@ pub struct MessageReader{
 impl MessageReader{
     pub fn iter<'a, M>(&mut self, messages: &'a Messages<M>)->impl Iterator<Item = MessageAndFrame<&'a M>> {
         let first_unread = self.first_unread;
-        self.first_unread = messages.total_messages();
-        
-        messages.this_frame.iter()
-            .map(|message|MessageAndFrame{
-                message,
-                this_frame: true
-            })
-            .chain(
-                messages.last_frame.iter()
-                    .map(|message|MessageAndFrame{
-                        message,
-                        this_frame: false
-                    })
-            )
-            .skip(first_unread - messages.lowest_index)
-            
+        MessageReaderIterator{
+            first_unread: &mut self.first_unread,
+            iterator: messages.this_frame.iter()
+                .map(|message|MessageAndFrame{
+                    message,
+                    this_frame: true
+                })
+                .chain(
+                    messages.last_frame.iter()
+                        .map(|message|MessageAndFrame{
+                            message,
+                            this_frame: false
+                        })
+                )
+                .skip(first_unread - messages.lowest_index)
+        }
     }
     pub fn iter_mut<'a, M>(&mut self, messages: &'a mut Messages<M>)->impl Iterator<Item = MessageAndFrame<&'a mut M>> {
         let first_unread = self.first_unread;
-        self.first_unread = messages.total_messages();
-        
-        messages.this_frame.iter_mut()
-            .map(|message|MessageAndFrame{
-                message,
-                this_frame: true
-            })
-            .chain(
-                messages.last_frame.iter_mut()
-                    .map(|message|MessageAndFrame{
-                        message,
-                        this_frame: false
-                    })
-            )
-            .skip(first_unread - messages.lowest_index)
+        MessageReaderIterator{
+            first_unread: &mut self.first_unread,
+            iterator: messages.this_frame.iter_mut()
+                .map(|message|MessageAndFrame{
+                    message,
+                    this_frame: true
+                })
+                .chain(
+                    messages.last_frame.iter_mut()
+                        .map(|message|MessageAndFrame{
+                            message,
+                            this_frame: false
+                        })
+                )
+                .skip(first_unread - messages.lowest_index)
+        }
     }
 }
+
+
+
+
+struct MessageReaderIterator<'a, I: Iterator>{
+    first_unread: &'a mut usize,
+
+    iterator: I,
+}
+impl<'a, I: Iterator> Iterator for MessageReaderIterator<'a, I>{
+    type Item = I::Item;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        *self.first_unread += 1;
+        self.iterator.next()
+    }
+}
+
+
+
+
 
 
 impl SchedulerBuilder {
