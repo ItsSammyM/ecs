@@ -107,16 +107,16 @@ impl MessageReader{
         let first_unread = self.first_unread;
         MessageReaderIterator{
             first_unread: &mut self.first_unread,
-            iterator: messages.this_frame.iter()
+            iterator: messages.last_frame.iter()
                 .map(|message|MessageAndFrame{
                     message,
-                    this_frame: true
+                    this_frame: false
                 })
                 .chain(
-                    messages.last_frame.iter()
+                    messages.this_frame.iter()
                         .map(|message|MessageAndFrame{
                             message,
-                            this_frame: false
+                            this_frame: true
                         })
                 )
                 .skip(first_unread - messages.lowest_index)
@@ -129,16 +129,16 @@ impl MessageReader{
         let first_unread = self.first_unread;
         MessageReaderIterator{
             first_unread: &mut self.first_unread,
-            iterator: messages.this_frame.iter_mut()
+            iterator: messages.last_frame.iter_mut()
                 .map(|message|MessageAndFrame{
                     message,
-                    this_frame: true
+                    this_frame: false
                 })
                 .chain(
-                    messages.last_frame.iter_mut()
+                    messages.this_frame.iter_mut()
                         .map(|message|MessageAndFrame{
                             message,
-                            this_frame: false
+                            this_frame: true
                         })
                 )
                 .skip(first_unread - messages.lowest_index)
@@ -158,8 +158,9 @@ impl<'a, I: Iterator> Iterator for MessageReaderIterator<'a, I>{
     type Item = I::Item;
 
     fn next(&mut self) -> Option<Self::Item> {
+        let item = self.iterator.next()?;
         *self.first_unread += 1;
-        self.iterator.next()
+        Some(item)
     }
 }
 
