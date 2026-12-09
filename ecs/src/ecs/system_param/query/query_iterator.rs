@@ -1,8 +1,8 @@
 use std::{collections::VecDeque, marker::PhantomData};
 
-use crate::ecs::system_param::query::{query::Query, query_filter::QueryFilter, query_parameter::QueryParamter};
+use crate::ecs::system_param::query::{query::Query, query_filter::QueryFilter, query_parameter::QueryParameter};
 
-impl<'a, T: QueryParamter + 'static, F: QueryFilter> IntoIterator for Query<'a, T, F> {
+impl<'a, T: QueryParameter + 'static, F: QueryFilter> IntoIterator for Query<'a, T, F> {
     type Item = T::Item<'a>;
     type IntoIter = QueryIterator<'a, T::Item<'a>>;
     fn into_iter(self) -> Self::IntoIter {
@@ -12,7 +12,7 @@ impl<'a, T: QueryParamter + 'static, F: QueryFilter> IntoIterator for Query<'a, 
         }
     }
 }
-impl<'a, T: QueryParamter, F: QueryFilter> Query<'a, T, F> {
+impl<'a, T: QueryParameter, F: QueryFilter> Query<'a, T, F> {
     pub fn iter<'b>(&'b self) -> QueryIterator<'b, &'b T::Item<'a>> {
         QueryIterator{
             value: self.value.iter().collect(),
@@ -20,7 +20,7 @@ impl<'a, T: QueryParamter, F: QueryFilter> Query<'a, T, F> {
         }
     }
 }
-impl<'a, T: QueryParamter, F: QueryFilter> Query<'a, T, F> {
+impl<'a, T: QueryParameter, F: QueryFilter> Query<'a, T, F> {
     pub fn iter_mut<'b>(&'b mut self) -> QueryIterator<'b, &'b mut T::Item<'a>> {
         QueryIterator{
             value: self.value.iter_mut().collect(),

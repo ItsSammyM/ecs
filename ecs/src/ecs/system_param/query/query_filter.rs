@@ -1,4 +1,4 @@
-use crate::{ecs::{component::components::Components, system_param::query::query_parameter::QueryParamter}, prelude::EntityId};
+use crate::{ecs::{component::components::Components, system_param::query::query_parameter::QueryParameter}, prelude::EntityId};
 
 pub trait QueryFilter {
     fn filter(entity: EntityId, components: &Components) -> bool;
@@ -9,19 +9,19 @@ impl QueryFilter for () {
     }
 }
 
-pub struct Without<T: QueryParamter> {
+pub struct Without<T: QueryParameter> {
     _marker: std::marker::PhantomData<T>,
 }
-impl<T: QueryParamter> QueryFilter for Without<T> {
+impl<T: QueryParameter> QueryFilter for Without<T> {
     fn filter(entity: EntityId, components: &Components) -> bool {
         !T::exists(entity, components)
     }
 }
 
-pub struct With<T: QueryParamter> {
+pub struct With<T: QueryParameter> {
     _marker: std::marker::PhantomData<T>,
 }
-impl<T: QueryParamter> QueryFilter for With<T> {
+impl<T: QueryParameter> QueryFilter for With<T> {
     fn filter(entity: EntityId, components: &Components) -> bool {
         T::exists(entity, components)
     }

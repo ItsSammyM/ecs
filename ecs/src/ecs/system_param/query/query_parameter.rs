@@ -6,13 +6,13 @@ use crate::ecs::{component::{component::Component, components::Components}, enti
 
 
 
-pub trait QueryParamter {
+pub trait QueryParameter {
     type Item<'a>;
     fn exists(entity: EntityId, components: &Components) -> bool;
     fn retrieve<'a>(entity: EntityId, components: &'a Components) -> Option<Self::Item<'a>>;
 }
 
-impl<T: Component> QueryParamter for &T {
+impl<T: Component> QueryParameter for &T {
     type Item<'a> = Ref<'a, T>;
     fn exists(entity: EntityId, components: &Components) -> bool {
         T::get_boxed_any(entity, components).is_some()
@@ -22,7 +22,7 @@ impl<T: Component> QueryParamter for &T {
             .map(|r| Ref::map(r.borrow(), |r|r.downcast_ref().unwrap()))
     }
 }
-impl<T: Component> QueryParamter for &mut T {
+impl<T: Component> QueryParameter for &mut T {
     type Item<'a> = RefMut<'a, T>;
     fn exists(entity: EntityId, components: &Components) -> bool {
         T::get_boxed_any(entity, components).is_some()
@@ -33,7 +33,7 @@ impl<T: Component> QueryParamter for &mut T {
     }
 }
 
-impl<T: QueryParamter> QueryParamter for Option<T> {
+impl<T: QueryParameter> QueryParameter for Option<T> {
     type Item<'a> = Option<T::Item<'a>>;
     fn exists(_entity: EntityId, _components: &Components) -> bool {
         true
@@ -49,7 +49,7 @@ macro_rules! query_parameter_impl {
     ($($param:ident),*) => {
         #[allow(unused_variables)]
         #[allow(non_snake_case)]
-        impl<$($param: QueryParamter),*> QueryParamter for ($($param,)*)
+        impl<$($param: QueryParameter),*> QueryParameter for ($($param,)*)
         {
             type Item<'a> = ($($param::Item<'a>,)*);
 

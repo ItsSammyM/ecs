@@ -1,6 +1,6 @@
 use std::{collections::HashSet, marker::PhantomData};
 
-use crate::{ecs::{component::components::Components, system_param::{query::{query_filter::QueryFilter, query_parameter::QueryParamter}, system_param::SystemParameter}}, prelude::*};
+use crate::{ecs::{component::components::Components, system_param::{query::{query_filter::QueryFilter, query_parameter::QueryParameter}, system_param::SystemParameter}}, prelude::*};
 
 #[derive(Clone)]
 pub struct Query<
@@ -8,7 +8,7 @@ pub struct Query<
     T,
     F = (),
 > where
-    T: QueryParamter + 'static,
+    T: QueryParameter + 'static,
     F: QueryFilter
 {
     pub(crate) value: Vec<T::Item<'a>>,
@@ -17,7 +17,7 @@ pub struct Query<
 
 impl<
     'res,
-    T: QueryParamter + 'static,
+    T: QueryParameter + 'static,
     F: QueryFilter
 > SystemParameter for Query<'res, T, F> {
     type Item<'new> = Query<'new, T, F>;
