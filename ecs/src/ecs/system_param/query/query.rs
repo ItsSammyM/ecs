@@ -11,7 +11,7 @@ pub struct Query<
     T: QueryParameter + 'static,
     F: QueryFilter
 {
-    pub(crate) value: Vec<T::Item<'a>>,
+    pub(crate) value: Vec<(EntityId, T::Item<'a>)>,
     _a: PhantomData<(&'a T, F)>,
 }
 
@@ -31,9 +31,24 @@ impl<
                 .collect::<HashSet<EntityId>>()
                 .into_iter()
                 .filter(|e|F::filter(*e, components))
-                .filter_map(|e|T::retrieve(e, components).map(|r|r))
+                .filter_map(|e|
+                    T::retrieve(e, components).map(|r|(e, r))
+                )
                 .collect(),
             _a: PhantomData,
         }
+    }
+}
+
+impl<'a, T, F> Query<'a, T, F>
+where
+    T: QueryParameter + 'static,
+    F: QueryFilter
+{
+    pub fn get(&self, id: EntityId)->Option<&T::Item<'a>>{
+        self.value.iter().find(|(o_id, ..)|*o_id == id).map(|(_, t)|t)
+    }
+    pub fn get_mut(&mut self, id: EntityId)->Option<&mut T::Item<'a>>{
+        self.value.iter_mut().find(|(o_id, ..)|*o_id == id).map(|(_, t)|t)
     }
 }

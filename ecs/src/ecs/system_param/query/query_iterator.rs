@@ -7,7 +7,7 @@ impl<'a, T: QueryParameter + 'static, F: QueryFilter> IntoIterator for Query<'a,
     type IntoIter = QueryIterator<'a, T::Item<'a>>;
     fn into_iter(self) -> Self::IntoIter {
         QueryIterator{
-            value: self.value.into_iter().collect(),
+            value: self.value.into_iter().map(|(_,t)|t).collect(),
             _marker: PhantomData,
         }
     }
@@ -15,7 +15,7 @@ impl<'a, T: QueryParameter + 'static, F: QueryFilter> IntoIterator for Query<'a,
 impl<'a, T: QueryParameter, F: QueryFilter> Query<'a, T, F> {
     pub fn iter<'b>(&'b self) -> QueryIterator<'b, &'b T::Item<'a>> {
         QueryIterator{
-            value: self.value.iter().collect(),
+            value: self.value.iter().map(|(_,t)|t).collect(),
             _marker: PhantomData,
         }
     }
@@ -23,7 +23,7 @@ impl<'a, T: QueryParameter, F: QueryFilter> Query<'a, T, F> {
 impl<'a, T: QueryParameter, F: QueryFilter> Query<'a, T, F> {
     pub fn iter_mut<'b>(&'b mut self) -> QueryIterator<'b, &'b mut T::Item<'a>> {
         QueryIterator{
-            value: self.value.iter_mut().collect(),
+            value: self.value.iter_mut().map(|(_,t)|t).collect(),
             _marker: PhantomData,
         }
     }
