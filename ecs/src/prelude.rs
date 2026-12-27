@@ -37,3 +37,4 @@ pub use crate::util_plugins::frame_count_plugin::*;
 pub use crate::util_plugins::time_plugin::*;
 pub use crate::util_plugins::run_blocking_plugin::*;
 pub use crate::util_plugins::messages_plugin::*;
+pub use crate::util_plugins::event_plugin::*;
