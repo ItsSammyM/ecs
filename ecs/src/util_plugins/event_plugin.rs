@@ -1,5 +1,5 @@
 use std::any::Any;
-use ecs_macros::ComponentInCrate;
+use ecs_macros::{ComponentInCrate, EventInCrate};
 
 use crate::prelude::*;
 
@@ -30,15 +30,15 @@ impl EventStack{
 }
 
 
-
 /**
  * ```
  * use crate::ecs::prelude::*;
+ * use ecs_macros::EventInCrate;
  * 
+ * #[derive(Event)]
  * struct ExampleEvent{
  *  data: String
  * }
- * impl Event for ExampleEvent {}
  * 
  * fn main(){
  * 
