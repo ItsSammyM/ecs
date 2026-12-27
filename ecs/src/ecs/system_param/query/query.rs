@@ -45,10 +45,16 @@ where
     T: QueryParameter + 'static,
     F: QueryFilter
 {
-    pub fn get(&self, id: EntityId)->Option<&T::Item<'a>>{
+    pub fn get(&self, id: EntityId) -> Option<&T::Item<'a>>{
         self.value.iter().find(|(o_id, ..)|*o_id == id).map(|(_, t)|t)
     }
-    pub fn get_mut(&mut self, id: EntityId)->Option<&mut T::Item<'a>>{
+    pub fn get_mut(&mut self, id: EntityId) -> Option<&mut T::Item<'a>>{
         self.value.iter_mut().find(|(o_id, ..)|*o_id == id).map(|(_, t)|t)
+    }
+    pub fn count(&self) -> usize {
+        self.value.len()
+    }
+    pub fn is_empty(&self) -> bool {
+        self.value.is_empty()
     }
 }
