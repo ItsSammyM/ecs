@@ -45,7 +45,17 @@ impl<T: QueryParameter> QueryParameter for Option<T> {
     }
 }
 
-macro_rules! query_parameter_impl {
+impl QueryParameter for () {
+    type Item<'a> = ();
+    fn exists(_entity: EntityId, _components: &Components) -> bool {
+        true
+    }
+    fn retrieve<'a>(_entity: EntityId, _components: &'a Components) -> Option<()> {
+        Some(())
+    }
+}
+
+macro_rules! query_parameter_impl_all {
     ($($param:ident),*) => {
         #[allow(unused_variables)]
         #[allow(non_snake_case)]
@@ -80,19 +90,19 @@ macro_rules! query_parameter_impl {
     }
 }
 
-query_parameter_impl!(T1);
-query_parameter_impl!(T1, T2);
-query_parameter_impl!(T1, T2, T3);
-query_parameter_impl!(T1, T2, T3, T4);
-query_parameter_impl!(T1, T2, T3, T4, T5);
-query_parameter_impl!(T1, T2, T3, T4, T5, T6);
-query_parameter_impl!(T1, T2, T3, T4, T5, T6, T7);
-query_parameter_impl!(T1, T2, T3, T4, T5, T6, T7, T8);
-query_parameter_impl!(T1, T2, T3, T4, T5, T6, T7, T8, T9);
-query_parameter_impl!(T1, T2, T3, T4, T5, T6, T7, T8, T9, T10);
-query_parameter_impl!(T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11);
-query_parameter_impl!(T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12);
-query_parameter_impl!(T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13);
-query_parameter_impl!(T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14);
-query_parameter_impl!(T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15);
-query_parameter_impl!(T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16);
+query_parameter_impl_all!(T1);
+query_parameter_impl_all!(T1, T2);
+query_parameter_impl_all!(T1, T2, T3);
+query_parameter_impl_all!(T1, T2, T3, T4);
+query_parameter_impl_all!(T1, T2, T3, T4, T5);
+query_parameter_impl_all!(T1, T2, T3, T4, T5, T6);
+query_parameter_impl_all!(T1, T2, T3, T4, T5, T6, T7);
+query_parameter_impl_all!(T1, T2, T3, T4, T5, T6, T7, T8);
+query_parameter_impl_all!(T1, T2, T3, T4, T5, T6, T7, T8, T9);
+query_parameter_impl_all!(T1, T2, T3, T4, T5, T6, T7, T8, T9, T10);
+query_parameter_impl_all!(T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11);
+query_parameter_impl_all!(T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12);
+query_parameter_impl_all!(T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13);
+query_parameter_impl_all!(T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14);
+query_parameter_impl_all!(T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15);
+query_parameter_impl_all!(T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16);

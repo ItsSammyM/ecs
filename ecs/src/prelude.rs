@@ -29,6 +29,7 @@ pub use crate::ecs::system::system_container::IntoSystem;
 pub use crate::ecs::system::condition_system_container::IntoConditionSystem;
 
 pub use ecs_macros::Component;
+pub use ecs_macros::Event;
 
 
 
