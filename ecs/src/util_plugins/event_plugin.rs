@@ -1,5 +1,5 @@
 use std::any::Any;
-use ecs_macros::{ComponentInCrate, EventInCrate};
+use ecs_macros::ComponentInCrate;
 
 use crate::prelude::*;
 
