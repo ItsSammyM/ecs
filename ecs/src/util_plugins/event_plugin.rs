@@ -101,10 +101,11 @@ impl Scheduler {
 
     /// fails if no event stack found in app
     pub fn run_until_event_stack_empty(app: &mut Scheduler) {
-        while
-            let Some(event_stack) = app.get_resource::<EventStack>() &&
-            !event_stack.is_empty()
-        {
+        loop {
+            let Some(event_stack) = app.get_resource::<EventStack>() else {return};
+            if event_stack.is_empty() {return}
+            
+            drop(event_stack);
             app.run_one_frame();
         }
     }
