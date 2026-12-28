@@ -27,6 +27,9 @@ impl EventStack{
     pub fn push<E: Event>(&mut self, event: E) {
         self.events.push(event.get_boxed_any());
     }
+    pub fn is_empty(&self) -> bool {
+        self.events.is_empty()
+    }
 }
 
 
@@ -94,6 +97,19 @@ impl SchedulerBuilder{
             .add_system_on_phase(Last, pop_event::<E>)
     }
 }
+impl Scheduler {
+
+    /// fails if no event stack found in app
+    pub fn run_until_event_stack_empty(app: &mut Scheduler) {
+        while
+            let Some(event_stack) = app.get_resource::<EventStack>() &&
+            !event_stack.is_empty()
+        {
+            app.run_one_frame();
+        }
+    }
+}
+
 
 fn remove_popped_event<E: 'static + Event>(
     popped_events: Query<&EntityId, With<&E>>,
