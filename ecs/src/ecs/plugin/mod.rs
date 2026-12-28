@@ -1,1 +1,1 @@
-pub(crate) mod plugin_trait;
+pub mod plugin_trait;

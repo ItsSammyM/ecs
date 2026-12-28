@@ -1,2 +1,2 @@
-pub(crate) mod component;
-pub(crate) mod components;
+pub mod component;
+pub mod components;

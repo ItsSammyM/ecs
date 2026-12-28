@@ -57,4 +57,16 @@ where
     pub fn is_empty(&self) -> bool {
         self.value.is_empty()
     }
+    pub fn first(&self) -> Option<&T::Item<'a>> {
+        self.value.first().map(|(_, t)|t)
+    }
+    pub fn first_mut(&mut self) -> Option<&mut T::Item<'a>> {
+        self.value.first_mut().map(|(_, t)|t)
+    }
+    pub fn last(&self) -> Option<&T::Item<'a>> {
+        self.value.last().map(|(_, t)|t)
+    }
+    pub fn last_mut(&mut self) -> Option<&mut T::Item<'a>> {
+        self.value.last_mut().map(|(_, t)|t)
+    }
 }

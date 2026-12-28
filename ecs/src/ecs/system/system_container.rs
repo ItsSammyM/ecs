@@ -10,7 +10,6 @@ pub struct SystemContainer<Input, F, State> {
 
     state: State
 }
-
 pub trait IntoSystem<Input> {
     type System: SystemContainerTrait;
 

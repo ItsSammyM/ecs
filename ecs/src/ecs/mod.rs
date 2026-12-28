@@ -1,8 +1,8 @@
-pub(crate) mod system;
-pub(crate) mod system_param;
-pub(crate) mod component;
-pub(crate) mod entity;
-pub(crate) mod scheduler;
-pub(crate) mod scheduler_builder;
-pub(crate) mod plugin;
-pub(crate) mod bundle;
+pub mod system;
+pub mod system_param;
+pub mod component;
+pub mod entity;
+pub mod scheduler;
+pub mod scheduler_builder;
+pub mod plugin;
+pub mod bundle;

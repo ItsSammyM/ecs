@@ -4,16 +4,7 @@ use ecs_macros::ComponentInCrate;
 use crate::prelude::*;
 
 
-#[allow(private_bounds)]
-pub trait Event: EventGetBoxedAny + Component {}
-pub(crate) trait EventGetBoxedAny: 'static {
-    fn get_boxed_any<'a>(self) -> Box<dyn Any>;
-}
-impl<E: Event> EventGetBoxedAny for E {
-    fn get_boxed_any<'a>(self) -> Box<dyn Any> {
-        Box::new(self)
-    }
-}
+pub trait Event: Component {}
 impl<E: Event> Component for E {}
 
 
@@ -25,7 +16,7 @@ pub struct EventStack{
 }
 impl EventStack{
     pub fn push<E: Event>(&mut self, event: E) {
-        self.events.push(event.get_boxed_any());
+        self.events.push(Box::new(event));
     }
     pub fn is_empty(&self) -> bool {
         self.events.is_empty()
@@ -34,6 +25,7 @@ impl EventStack{
 
 
 /**
+ * # Examples
  * ```
  * use crate::ecs::prelude::*;
  * use ecs_macros::EventInCrate;
@@ -61,29 +53,28 @@ impl EventStack{
  *      })
  *      .build_scheduler();
  * 
- *  app.run_one_frame();
- *  app.run_one_frame();
- *  app.run_one_frame();
- *  app.run_one_frame();
+ *  app.push_event(ExampleEvent{data: "First".to_string()});
+ *  app.run_until_event_stack_empty();
+ *  assert!(false)
  * 
  * //Expected out
  * /*
  * * Event data is:
+ * * First
  * * Event data is:
  * * Top
  * * Event data is:
  * * Bottom
- * * Event data is:
  *  */
  * }
  * ```
  */
-pub struct EventPlugin;
-impl Plugin for EventPlugin {
+pub struct EventStackPlugin;
+impl Plugin for EventStackPlugin {
     fn add_plugin(self, builder: SchedulerBuilder)->SchedulerBuilder {
         builder
             .add_resource(EventStack::default())
-            .add_system(reset_popped_this_frame)
+            .add_system_on_phase(First, reset_popped_this_frame)
     }
 }
 fn reset_popped_this_frame(mut stack: ResMut<EventStack>){
@@ -91,28 +82,32 @@ fn reset_popped_this_frame(mut stack: ResMut<EventStack>){
 }
 
 impl SchedulerBuilder{
-    pub fn register_event<E: 'static + Event>(self) -> Self {
+    pub fn register_event<E: Event>(self) -> Self {
         self
+            .add_system_on_phase(First, pop_event::<E>)
             .add_system_on_phase(Last, remove_popped_event::<E>)
-            .add_system_on_phase(Last, pop_event::<E>)
     }
 }
 impl Scheduler {
-
     /// fails if no event stack found in app
-    pub fn run_until_event_stack_empty(app: &mut Scheduler) {
+    pub fn push_event<E: Event>(&mut self, event: E) {
+        let Some(mut event_stack) = self.get_resource_mut::<EventStack>() else {return};
+        event_stack.push(event);
+    }
+    /// fails if no event stack found in app
+    pub fn run_until_event_stack_empty(&mut self) {
         loop {
-            let Some(event_stack) = app.get_resource::<EventStack>() else {return};
+            let Some(event_stack) = self.get_resource::<EventStack>() else {return};
             if event_stack.is_empty() {return}
             
             drop(event_stack);
-            app.run_one_frame();
+            self.run_one_frame();
         }
     }
 }
 
 
-fn remove_popped_event<E: 'static + Event>(
+fn remove_popped_event<E: Event>(
     popped_events: Query<&EntityId, With<&E>>,
     mut commands: ResMut<Commands>
 ){
@@ -120,7 +115,7 @@ fn remove_popped_event<E: 'static + Event>(
         commands.delete_entity(*event);
     }
 }
-fn pop_event<E: 'static + Event>(
+fn pop_event<E: Event>(
     mut event_stack: ResMut<EventStack>,
     mut commands: ResMut<Commands>
 ) {

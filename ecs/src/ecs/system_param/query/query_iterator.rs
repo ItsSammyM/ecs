@@ -4,7 +4,7 @@ use crate::ecs::system_param::query::{query::Query, query_filter::QueryFilter, q
 
 impl<'a, T: QueryParameter + 'static, F: QueryFilter> IntoIterator for Query<'a, T, F> {
     type Item = T::Item<'a>;
-    type IntoIter = QueryIterator<'a, T::Item<'a>>;
+    type IntoIter = QueryIterator<'a, Self::Item>;
     fn into_iter(self) -> Self::IntoIter {
         QueryIterator{
             value: self.value.into_iter().map(|(_,t)|t).collect(),
@@ -12,6 +12,7 @@ impl<'a, T: QueryParameter + 'static, F: QueryFilter> IntoIterator for Query<'a,
         }
     }
 }
+
 impl<'a, T: QueryParameter, F: QueryFilter> Query<'a, T, F> {
     pub fn iter<'b>(&'b self) -> QueryIterator<'b, &'b T::Item<'a>> {
         QueryIterator{
@@ -19,8 +20,6 @@ impl<'a, T: QueryParameter, F: QueryFilter> Query<'a, T, F> {
             _marker: PhantomData,
         }
     }
-}
-impl<'a, T: QueryParameter, F: QueryFilter> Query<'a, T, F> {
     pub fn iter_mut<'b>(&'b mut self) -> QueryIterator<'b, &'b mut T::Item<'a>> {
         QueryIterator{
             value: self.value.iter_mut().map(|(_,t)|t).collect(),

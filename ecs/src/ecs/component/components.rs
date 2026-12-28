@@ -1,7 +1,8 @@
 use std::{any::{Any, TypeId}, cell::{Ref, RefCell, RefMut}, collections::HashMap};
 use crate::prelude::*;
 
-pub struct Components(pub(crate) HashMap<(EntityId, TypeId), RefCell<Box<dyn Any>>>);
+pub(crate) type ComponentsInner = HashMap<(EntityId, TypeId), RefCell<Box<dyn Any>>>;
+pub struct Components(pub(crate) ComponentsInner);
 impl Components{
     pub(crate) fn new()->Self{
         Self(HashMap::new())
@@ -25,10 +26,6 @@ impl Components{
     pub(crate) fn drain(&mut self) -> impl Iterator<Item = ((EntityId, TypeId), RefCell<Box<dyn Any>>)> {
         self.0.drain()
     }
-    pub(crate) unsafe fn remove_component_unchecked<T: Component + 'static>(&mut self, key: &(EntityId, TypeId)) -> T {
-        *self.0.remove(key).unwrap().into_inner().downcast::<T>().unwrap()
-    }
-
 
     pub(crate) fn add_resource<C: Component + 'static>(&mut self, component: C) {
         self.add_component(EntityId::new(0), component);
@@ -40,6 +37,9 @@ impl Components{
                 RefCell::new(Box::new(component))
             );
     }
+    // pub(crate) unsafe fn remove_component_unchecked<T: Component + 'static>(&mut self, key: &(EntityId, TypeId)) -> T {
+    //     *self.0.remove(key).unwrap().into_inner().downcast::<T>().unwrap()
+    // }
     // pub(crate) fn remove_component<C: Component + 'static>(&mut self, entity: EntityId) -> Option<RefCell<Box<dyn Any + 'static>>>{
     //     self.0.remove(&(entity, TypeId::of::<C>()))
     // }
